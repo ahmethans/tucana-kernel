@@ -1,7 +1,6 @@
-
 name: tucana kernel (KSU Next legacy)
 
-on: [push, workflow_dispatch]
+on: [workflow_dispatch, push]
 
 jobs:
   build:
@@ -23,6 +22,15 @@ jobs:
           curl -LSsf https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/legacy/kernel/setup.sh | bash -s legacy
           test "$(git -C KernelSU-Next branch --show-current)" = "legacy"
 
+      - name: Manuel hook yamasi
+        working-directory: kernel
+        run: |
+          set -eo pipefail
+          curl -LSsf https://raw.githubusercontent.com/JackA1ltman/NonGKI_Kernel_Build_2nd/mainline/Patches/syscall_hook_patches.sh -o ../hooks.sh
+          bash ../hooks.sh
+          git diff --stat
+          grep -q ksu_handle fs/exec.c
+
       - name: Derleme
         working-directory: kernel
         run: |
@@ -38,8 +46,8 @@ jobs:
           make "${M[@]}" vendor/sdmsteppe-perf_defconfig
           FRAGS="$C/vendor/tucana.config"
           if [ -f $C/vendor/debugfs.config ]; then FRAGS="$C/vendor/debugfs.config $FRAGS"; fi
-          printf '%s\n' CONFIG_KSU=y CONFIG_KPROBES=y CONFIG_KPROBE_EVENTS=y \
-            CONFIG_KSU_KPROBES_HOOK=y CONFIG_OVERLAY_FS=y > ksu.config
+          printf '%s\n' CONFIG_KSU=y CONFIG_KSU_MANUAL_HOOK=y \
+            CONFIG_OVERLAY_FS=y > ksu.config
           ARCH=arm64 scripts/kconfig/merge_config.sh -m -O out out/.config $FRAGS ksu.config
           make "${M[@]}" olddefconfig
           grep -q '^CONFIG_KSU=y' out/.config
