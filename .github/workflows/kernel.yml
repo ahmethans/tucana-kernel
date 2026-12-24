@@ -13,7 +13,7 @@ jobs:
             gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi device-tree-compiler zip
 
       - name: Kernel kaynagi
-        run: git clone --depth=1 -b lineage-23.2 https://github.com/LineageOS/android_kernel_xiaomi_sm6150 kernel
+        run: git clone --depth=1 -b lineage-24.0 https://github.com/LineageOS/android_kernel_xiaomi_sm6150 kernel
 
       - name: KernelSU Next legacy
         working-directory: kernel
